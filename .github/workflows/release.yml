@@ -1,12 +1,17 @@
 name: Build & Release
 
 # Baut die Mac-App und die Windows-EXE und hängt beide an ein GitHub-Release.
-# Auslösen: einen Tag wie v1.0 pushen – oder unter "Actions" → "Run workflow".
+# Auslösen: einen Tag wie v1.0 pushen – oder unter "Actions" → "Build & Release" → "Run workflow".
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Versionsnummer, z. B. v1.0"
+        required: true
+        default: "v1.0"
 
 permissions:
   contents: write
@@ -63,8 +68,10 @@ jobs:
       - name: Release veröffentlichen
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
-          name: Trinkerinnerung ${{ github.ref_type == 'tag' && github.ref_name || '(neueste Version)' }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+          name: Trinkerinnerung ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
           files: |
             Trinkerinnerung-mac.zip
             Trinkerinnerung-windows.zip

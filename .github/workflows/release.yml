@@ -1,0 +1,70 @@
+name: Build & Release
+
+# Baut die Mac-App und die Windows-EXE und hängt beide an ein GitHub-Release.
+# Auslösen: einen Tag wie v1.0 pushen – oder unter "Actions" → "Run workflow".
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mac-App bauen (Universal: Apple Silicon + Intel)
+        working-directory: mac
+        run: |
+          APP="Trinkerinnerung.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          for ARCH in arm64 x86_64; do
+            swiftc -O -swift-version 5 -target "$ARCH-apple-macos12.0" main.swift \
+              -o "tr-$ARCH" -framework Cocoa -framework Carbon -framework ServiceManagement
+          done
+          lipo -create tr-arm64 tr-x86_64 -output "$APP/Contents/MacOS/Trinkerinnerung"
+          cp Info.plist "$APP/Contents/Info.plist"
+          codesign --force --deep -s - "$APP"
+          ditto -c -k --keepParent "$APP" ../Trinkerinnerung-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: Trinkerinnerung-mac.zip
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Windows-EXE bauen
+        working-directory: windows
+        shell: pwsh
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /codepage:65001 /target:winexe /optimize+ /out:Trinkerinnerung.exe `
+            /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll `
+            Trinkerinnerung.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Compress-Archive -Path Trinkerinnerung.exe -DestinationPath ..\Trinkerinnerung-windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: Trinkerinnerung-windows.zip
+
+  release:
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Release veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
+          name: Trinkerinnerung ${{ github.ref_type == 'tag' && github.ref_name || '(neueste Version)' }}
+          files: |
+            Trinkerinnerung-mac.zip
+            Trinkerinnerung-windows.zip

@@ -1,5 +1,6 @@
-// Trinkerinnerung für Windows – dezente Wassertropfen auf dem Bildschirm, bis du getrunken hast.
-// Symbol im Infobereich der Taskleiste. Bauen mit: build.bat (nutzt den in Windows enthaltenen C#-Compiler)
+// Stay Hydrated for Windows – subtle water drops run down your screen until you've had a drink.
+// Lives in the notification area. Build with build.bat (uses the C# compiler that ships with Windows).
+// UI texts live in Strings.cs (generated from i18n/strings.json).
 
 using System;
 using System.Collections.Generic;
@@ -16,7 +17,7 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace Trinkerinnerung
+namespace StayHydrated
 {
     // ------------------------------------------------------------------ Win32
     static class Native
@@ -60,15 +61,15 @@ namespace Trinkerinnerung
         public const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10;
     }
 
-    // ------------------------------------------------------------------ Tropfen
+    // ------------------------------------------------------------------ Drops
     static class DropArt
     {
-        /// 0 = fast durchsichtig/weißlich, 1 = kräftig blau (Regler im Menü)
+        /// 0 = almost transparent/whitish, 1 = deep blue (slider in the menu)
         public static float Intensity = 0.6f;
 
         static int L(float a, float b) { return (int)(a + (b - a) * Intensity); }
 
-        /// Tropfenform: Spitze oben, runder Bauch unten. (left, top) = linke obere Ecke, Höhe = 2,7 r
+        /// Drop shape: tip on top, round belly at the bottom. (left, top) = top-left corner, height = 2.7 r
         public static GraphicsPath DropPath(float left, float top, float r)
         {
             float h = r * 2.7f, k = 0.5523f;
@@ -87,7 +88,7 @@ namespace Trinkerinnerung
             return Color.FromArgb(Math.Max(0, Math.Min(255, (int)(a * op))), r, g, b);
         }
 
-        /// (cx, cy) = Mitte des runden Teils
+        /// (cx, cy) = center of the round part
         public static void Draw(Graphics g, float cx, float cy, float r, bool round, float op)
         {
             float h = round ? 2 * r : r * 2.7f;
@@ -95,7 +96,7 @@ namespace Trinkerinnerung
 
             using (GraphicsPath path = round ? Circle(left, top, r) : DropPath(left, top, r))
             {
-                // leichter Schatten unten = Lichtbrechung
+                // soft shadow at the bottom = light refraction
                 using (var m = new Matrix()) { m.Translate(0, 1); path.Transform(m); }
                 using (var b = new SolidBrush(A(30, 0, 0, 0, op))) g.FillPath(b, path);
                 using (var m = new Matrix()) { m.Translate(0, -1); path.Transform(m); }
@@ -137,12 +138,12 @@ namespace Trinkerinnerung
             {
                 pauseLeft -= dt;
                 if (pauseLeft > 0) return;
-                // … dann ein Stück rutschen
+                // … then slide a bit further
                 sliding = true; slideT = 0;
                 x0 = X; y0 = Y;
                 y1 = Math.Min(endY, Y + (float)(30 + rnd.NextDouble() * 170) * scale);
                 x1 = X + (float)(rnd.NextDouble() * 12 - 6) * scale;
-                double speed = (35 + rnd.NextDouble() * 65) * (R / scale / 7.0) * scale; // große Tropfen schneller
+                double speed = (35 + rnd.NextDouble() * 65) * (R / scale / 7.0) * scale; // bigger drops are faster
                 slideDur = Math.Max(0.05, (y1 - y0) / speed);
             }
             else
@@ -155,7 +156,7 @@ namespace Trinkerinnerung
                 if (p >= 1)
                 {
                     sliding = false;
-                    pauseLeft = 0.4 + rnd.NextDouble() * 2.4;   // kurz hängen bleiben
+                    pauseLeft = 0.4 + rnd.NextDouble() * 2.4;   // get stuck for a moment
                     if (Y >= endY) Done = true;
                 }
             }
@@ -179,7 +180,7 @@ namespace Trinkerinnerung
         }
     }
 
-    // ------------------------------------------------------------------ Overlay-Fenster (eins pro Bildschirm)
+    // ------------------------------------------------------------------ Overlay window (one per screen)
     class OverlayForm : Form
     {
         readonly Rectangle area;
@@ -208,7 +209,7 @@ namespace Trinkerinnerung
             CreateBuffer();
             if (preview)
             {
-                // Vorschau: sofort ein paar Tropfen mitten auf dem Bildschirm
+                // Preview: show a few drops in the middle of the screen right away
                 for (int i = 0; i < 6; i++) SpawnDrop((float)rnd.NextDouble() * area.Height * 0.7f);
                 for (int i = 0; i < 4; i++) SpawnBead();
                 nextSpawn = 2;
@@ -220,7 +221,7 @@ namespace Trinkerinnerung
             get
             {
                 CreateParams cp = base.CreateParams;
-                // LAYERED | TRANSPARENT (durchklickbar) | TOOLWINDOW | NOACTIVATE | TOPMOST
+                // LAYERED | TRANSPARENT (click-through) | TOOLWINDOW | NOACTIVATE | TOPMOST
                 cp.ExStyle |= 0x80000 | 0x20 | 0x80 | 0x08000000 | 0x8;
                 return cp;
             }
@@ -260,7 +261,7 @@ namespace Trinkerinnerung
                 {
                     SpawnDrop(null);
                     if (rnd.NextDouble() < 0.45) SpawnBead();
-                    double baseDelay = 9.0 - 5.5 * Progress;           // ~9 s → ~3,5 s
+                    double baseDelay = 9.0 - 5.5 * Progress;           // ~9 s → ~3.5 s
                     nextSpawn = baseDelay * (0.6 + rnd.NextDouble() * 0.8);
                 }
             }
@@ -335,7 +336,7 @@ namespace Trinkerinnerung
         }
     }
 
-    // ------------------------------------------------------------------ globales Tastenkürzel
+    // ------------------------------------------------------------------ Global hotkey
     class HotkeyWindow : NativeWindow, IDisposable
     {
         public event EventHandler Pressed;
@@ -344,7 +345,7 @@ namespace Trinkerinnerung
         public HotkeyWindow()
         {
             CreateHandle(new CreateParams());
-            // Strg + Alt + Umschalt + W  (MOD_ALT 1 | MOD_CONTROL 2 | MOD_SHIFT 4 | MOD_NOREPEAT 0x4000)
+            // Ctrl + Alt + Shift + W  (MOD_ALT 1 | MOD_CONTROL 2 | MOD_SHIFT 4 | MOD_NOREPEAT 0x4000)
             Registered = Native.RegisterHotKey(Handle, 1, 0x1 | 0x2 | 0x4 | 0x4000, 0x57);
         }
 
@@ -361,7 +362,7 @@ namespace Trinkerinnerung
         }
     }
 
-    // ------------------------------------------------------------------ Einstellungen
+    // ------------------------------------------------------------------ Settings
     class Settings
     {
         readonly string file;
@@ -369,12 +370,13 @@ namespace Trinkerinnerung
         public string CountDate = "";
         public int Count;
         public float Intensity = 0.6f;
+        public string Language = "en";
 
         public Settings()
         {
-            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Trinkerinnerung");
+            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StayHydrated");
             Directory.CreateDirectory(dir);
-            file = Path.Combine(dir, "einstellungen.txt");
+            file = Path.Combine(dir, "settings.txt");
             try
             {
                 if (!File.Exists(file)) return;
@@ -384,12 +386,13 @@ namespace Trinkerinnerung
                     if (i < 0) continue;
                     string k = line.Substring(0, i), v = line.Substring(i + 1);
                     int n;
-                    if (k == "intervall" && int.TryParse(v, out n) && n > 0) IntervalMinutes = n;
-                    if (k == "datum") CountDate = v;
-                    if (k == "anzahl" && int.TryParse(v, out n)) Count = n;
+                    if (k == "interval" && int.TryParse(v, out n) && n > 0) IntervalMinutes = n;
+                    if (k == "date") CountDate = v;
+                    if (k == "count" && int.TryParse(v, out n)) Count = n;
                     float f;
-                    if (k == "intensitaet" && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out f))
+                    if (k == "intensity" && float.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out f))
                         Intensity = Math.Max(0, Math.Min(1, f));
+                    if (k == "language" && I18n.IsKnown(v)) Language = v;
                 }
             }
             catch { }
@@ -400,8 +403,8 @@ namespace Trinkerinnerung
             try
             {
                 File.WriteAllLines(file, new[] {
-                    "intervall=" + IntervalMinutes, "datum=" + CountDate, "anzahl=" + Count,
-                    "intensitaet=" + Intensity.ToString(CultureInfo.InvariantCulture) });
+                    "interval=" + IntervalMinutes, "date=" + CountDate, "count=" + Count,
+                    "intensity=" + Intensity.ToString(CultureInfo.InvariantCulture), "language=" + Language });
             }
             catch { }
         }
@@ -418,19 +421,19 @@ namespace Trinkerinnerung
 
         readonly Settings settings = new Settings();
         readonly NotifyIcon tray = new NotifyIcon();
-        readonly ContextMenuStrip menu = new ContextMenuStrip();
-        readonly ToolStripMenuItem statusItem = new ToolStripMenuItem();
-        readonly ToolStripMenuItem countItem = new ToolStripMenuItem();
-        readonly ToolStripMenuItem pauseItem;
-        readonly ToolStripMenuItem loginItem;
-        readonly ToolStripMenuItem intervalItem = new ToolStripMenuItem("Intervall");
+        ContextMenuStrip menu;
+        ToolStripMenuItem statusItem;
+        ToolStripMenuItem countItem;
+        ToolStripMenuItem pauseItem;
+        ToolStripMenuItem loginItem;
+        ToolStripMenuItem intervalItem;
         readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer();
         readonly System.Windows.Forms.Timer anim = new System.Windows.Forms.Timer();
         readonly Stopwatch clock = new Stopwatch();
         readonly List<OverlayForm> overlays = new List<OverlayForm>();
         readonly Control invoker = new Control();
         readonly HotkeyWindow hotkey;
-        readonly TrackBar intensityBar = new TrackBar();
+        TrackBar intensityBar;
         readonly System.Windows.Forms.Timer previewHide = new System.Windows.Forms.Timer();
 
         DateTime nextDue;
@@ -445,29 +448,67 @@ namespace Trinkerinnerung
 
         public App()
         {
-            IntPtr force = invoker.Handle;   // Fenster-Handle erzeugen, damit BeginInvoke funktioniert
+            IntPtr force = invoker.Handle;   // create the window handle so BeginInvoke works
 
+            I18n.Current = settings.Language;
+            DropArt.Intensity = settings.Intensity;
+            previewHide.Interval = 5000;
+            previewHide.Tick += (s, e) => EndPreview();
+            BuildMenu();
+
+            tray.MouseUp += (s, e) =>
+            {
+                if (e.Button != MouseButtons.Left) return;
+                // a left click opens the menu as well
+                MethodInfo mi = typeof(NotifyIcon).GetMethod("ShowContextMenu", BindingFlags.Instance | BindingFlags.NonPublic);
+                if (mi != null) mi.Invoke(tray, null);
+            };
+            tray.Visible = true;
+
+            tick.Interval = 5000;
+            tick.Tick += (s, e) => Tick();
+            tick.Start();
+
+            anim.Interval = 40;   // ~25 frames per second
+            anim.Tick += (s, e) => Animate();
+
+            hotkey = new HotkeyWindow();
+            hotkey.Pressed += (s, e) => Drank();
+
+            SystemEvents.PowerModeChanged += OnPowerModeChanged;
+            SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
+
+            RestartCountdown();
+        }
+
+        /// Builds the tray menu – called again when the language changes
+        void BuildMenu()
+        {
+            var old = menu;
+            menu = new ContextMenuStrip();
+            statusItem = new ToolStripMenuItem();
+            countItem = new ToolStripMenuItem();
             statusItem.Enabled = false;
             countItem.Enabled = false;
             menu.Items.Add(statusItem);
             menu.Items.Add(countItem);
             menu.Items.Add(new ToolStripSeparator());
 
-            var drink = new ToolStripMenuItem("Ich habe getrunken 💧", null, (s, e) => Drank());
-            drink.ShortcutKeyDisplayString = "Strg+Alt+Umschalt+W";
+            var drink = new ToolStripMenuItem(I18n.L("drank"), null, (s, e) => Drank());
+            drink.ShortcutKeyDisplayString = I18n.L("shortcut");
             drink.Font = new Font(drink.Font, FontStyle.Bold);
             menu.Items.Add(drink);
 
-            pauseItem = new ToolStripMenuItem("1 Stunde Ruhe (z. B. Meeting)", null, (s, e) => PauseOneHour());
+            pauseItem = new ToolStripMenuItem(I18n.L("pause_hour"), null, (s, e) => PauseOneHour());
             menu.Items.Add(pauseItem);
-            menu.Items.Add(new ToolStripMenuItem("Erinnerung jetzt zeigen", null, (s, e) => StartReminder()));
+            menu.Items.Add(new ToolStripMenuItem(I18n.L("show_now"), null, (s, e) => StartReminder()));
             menu.Items.Add(new ToolStripSeparator());
 
-            // Regler für die Farbintensität
-            DropArt.Intensity = settings.Intensity;
-            var label = new ToolStripMenuItem("Tropfenfarbe:  dezent ↔ kräftig blau");
+            // Slider for the drop color intensity
+            var label = new ToolStripMenuItem(I18n.L("drop_color"));
             label.Enabled = false;
             menu.Items.Add(label);
+            intensityBar = new TrackBar();
             intensityBar.Minimum = 0;
             intensityBar.Maximum = 100;
             intensityBar.TickStyle = TickStyle.None;
@@ -483,51 +524,52 @@ namespace Trinkerinnerung
             menu.Items.Add(host);
             menu.Items.Add(new ToolStripSeparator());
 
-            previewHide.Interval = 5000;
-            previewHide.Tick += (s, e) => EndPreview();
-
+            intervalItem = new ToolStripMenuItem(I18n.L("interval"));
             foreach (int m in new[] { 15, 20, 30, 45, 60, 90 })
             {
                 int minutes = m;
-                var it = new ToolStripMenuItem(m + " Minuten", null, (s, e) => SetInterval(minutes));
+                var it = new ToolStripMenuItem(I18n.L("minutes", m), null, (s, e) => SetInterval(minutes));
                 it.Tag = m;
                 intervalItem.DropDownItems.Add(it);
             }
             menu.Items.Add(intervalItem);
 
-            loginItem = new ToolStripMenuItem("Bei Anmeldung starten", null, (s, e) => ToggleAutostart());
+            loginItem = new ToolStripMenuItem(I18n.L("start_windows"), null, (s, e) => ToggleAutostart());
             menu.Items.Add(loginItem);
+
+            var languageItem = new ToolStripMenuItem(I18n.L("language"));
+            foreach (string[] lang in I18n.Languages)
+            {
+                string code = lang[0];
+                var it = new ToolStripMenuItem(lang[1], null, (s, e) => SetLanguage(code));
+                it.Checked = code == I18n.Current;
+                languageItem.DropDownItems.Add(it);
+            }
+            menu.Items.Add(languageItem);
+
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add(new ToolStripMenuItem("Beenden", null, (s, e) => Quit()));
+            menu.Items.Add(new ToolStripMenuItem(I18n.L("quit"), null, (s, e) => Quit()));
             menu.Opening += (s, e) => RefreshMenu();
 
             tray.ContextMenuStrip = menu;
-            tray.MouseUp += (s, e) =>
-            {
-                if (e.Button != MouseButtons.Left) return;
-                // Linksklick öffnet ebenfalls das Menü
-                MethodInfo mi = typeof(NotifyIcon).GetMethod("ShowContextMenu", BindingFlags.Instance | BindingFlags.NonPublic);
-                if (mi != null) mi.Invoke(tray, null);
-            };
-            tray.Visible = true;
-
-            tick.Interval = 5000;
-            tick.Tick += (s, e) => Tick();
-            tick.Start();
-
-            anim.Interval = 40;   // ~25 Bilder/s
-            anim.Tick += (s, e) => Animate();
-
-            hotkey = new HotkeyWindow();
-            hotkey.Pressed += (s, e) => Drank();
-
-            SystemEvents.PowerModeChanged += OnPowerModeChanged;
-            SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
-
-            RestartCountdown();
+            if (old != null) old.Dispose();
         }
 
-        // ---------- Zeitsteuerung
+        void SetLanguage(string code)
+        {
+            I18n.Current = code;
+            settings.Language = code;
+            settings.Save();
+            // rebuild after the menu has closed
+            invoker.BeginInvoke((MethodInvoker)delegate
+            {
+                BuildMenu();
+                lastIconText = null;
+                UpdateTray();
+            });
+        }
+
+        // ---------- Timing
         void Tick()
         {
             if (!reminding && DateTime.Now >= nextDue) StartReminder();
@@ -548,8 +590,8 @@ namespace Trinkerinnerung
         void UpdateTray()
         {
             string text = reminding ? "!" : MinutesLeft.ToString();
-            tray.Text = reminding ? "Trinkerinnerung – Zeit zu trinken!"
-                                  : "Trinkerinnerung – nächste in " + MinutesLeft + " Min.";
+            string tip = "Stay Hydrated – " + (reminding ? I18n.L("status_now") : I18n.L("status_next", MinutesLeft));
+            tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip;
             if (text == lastIconText) return;
             lastIconText = text;
             Icon old = currentIcon;
@@ -583,14 +625,14 @@ namespace Trinkerinnerung
             }
         }
 
-        // ---------- Erinnerung
+        // ---------- Reminder
         void StartReminder()
         {
             if (reminding) return;
             reminding = true;
             if (previewing)
             {
-                // Vorschau läuft schon – einfach weiterlaufen lassen
+                // Preview is already running – just keep it going
                 previewing = false;
                 previewHide.Stop();
             }
@@ -647,7 +689,7 @@ namespace Trinkerinnerung
             if (overlays.Count == 0) anim.Stop();
         }
 
-        // ---------- Aktionen
+        // ---------- Actions
         void Drank()
         {
             settings.Increment();
@@ -665,7 +707,7 @@ namespace Trinkerinnerung
         {
             if (updatingBar) return;
             settings.Intensity = v;
-            DropArt.Intensity = v;        // wird beim nächsten Bild sofort sichtbar
+            DropArt.Intensity = v;        // visible with the next frame
             settings.Save();
             if (!reminding && !previewing)
             {
@@ -703,7 +745,7 @@ namespace Trinkerinnerung
             get
             {
                 using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, false))
-                    return k != null && k.GetValue("Trinkerinnerung") != null;
+                    return k != null && k.GetValue("StayHydrated") != null;
             }
         }
 
@@ -713,21 +755,20 @@ namespace Trinkerinnerung
             {
                 using (RegistryKey k = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
-                    if (k.GetValue("Trinkerinnerung") != null) k.DeleteValue("Trinkerinnerung", false);
-                    else k.SetValue("Trinkerinnerung", "\"" + Application.ExecutablePath + "\"");
+                    if (k.GetValue("StayHydrated") != null) k.DeleteValue("StayHydrated", false);
+                    else k.SetValue("StayHydrated", "\"" + Application.ExecutablePath + "\"");
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Autostart konnte nicht geändert werden:\n" + ex.Message, "Trinkerinnerung");
+                MessageBox.Show(I18n.L("login_error") + ":\n" + ex.Message, "Stay Hydrated");
             }
         }
 
         void RefreshMenu()
         {
-            statusItem.Text = reminding ? "Zeit für einen Schluck Wasser!"
-                                        : "Nächste Erinnerung in " + MinutesLeft + " Min.";
-            countItem.Text = "Heute getrunken: " + settings.TodayCount + "×";
+            statusItem.Text = reminding ? I18n.L("status_now") : I18n.L("status_next", MinutesLeft);
+            countItem.Text = I18n.L("today_count", settings.TodayCount);
             pauseItem.Enabled = !reminding;
             updatingBar = true;
             intensityBar.Value = (int)Math.Round(settings.Intensity * 100);
@@ -737,7 +778,7 @@ namespace Trinkerinnerung
             loginItem.Checked = AutostartEnabled;
         }
 
-        // ---------- System-Ereignisse
+        // ---------- System events
         void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
         {
             invoker.BeginInvoke((MethodInvoker)delegate
@@ -745,7 +786,7 @@ namespace Trinkerinnerung
                 if (e.Mode == PowerModes.Suspend) sleepStart = DateTime.Now;
                 else if (e.Mode == PowerModes.Resume)
                 {
-                    // Nach längerer Pause (z. B. über Nacht) neu anfangen
+                    // After a long break (e.g. overnight) start over
                     if (sleepStart.HasValue && (DateTime.Now - sleepStart.Value).TotalMinutes > 15 && !reminding)
                         RestartCountdown();
                     sleepStart = null;
@@ -782,7 +823,7 @@ namespace Trinkerinnerung
         static void Main()
         {
             bool isNew;
-            using (var mutex = new Mutex(true, "Trinkerinnerung_EinzigeInstanz", out isNew))
+            using (var mutex = new Mutex(true, "StayHydrated_SingleInstance", out isNew))
             {
                 if (!isNew) return;
                 try { Native.SetProcessDpiAwarenessContext(new IntPtr(-4)); }   // Per-Monitor v2 (Win 10+)

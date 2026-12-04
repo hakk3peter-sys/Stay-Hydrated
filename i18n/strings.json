@@ -1,0 +1,108 @@
+{
+  "_languages": [
+    ["en", "English"], ["de", "Deutsch"], ["fr", "Français"], ["es", "Español"],
+    ["it", "Italiano"], ["pt", "Português"], ["nl", "Nederlands"], ["pl", "Polski"],
+    ["tr", "Türkçe"], ["ru", "Русский"], ["ja", "日本語"], ["zh", "中文"]
+  ],
+  "menubar_drink": {
+    "en": "Drink", "de": "Trinken", "fr": "Boire", "es": "Bebe", "it": "Bevi", "pt": "Beba",
+    "nl": "Drinken", "pl": "Pij", "tr": "İç", "ru": "Пей", "ja": "水分補給", "zh": "喝水"
+  },
+  "status_now": {
+    "en": "Time for a sip of water!", "de": "Zeit für einen Schluck Wasser!",
+    "fr": "C'est l'heure de boire une gorgée d'eau !", "es": "¡Hora de beber un sorbo de agua!",
+    "it": "È ora di bere un sorso d'acqua!", "pt": "Hora de beber um gole de água!",
+    "nl": "Tijd voor een slokje water!", "pl": "Czas na łyk wody!", "tr": "Bir yudum su içme zamanı!",
+    "ru": "Пора выпить глоток воды!", "ja": "お水を一口飲みましょう！", "zh": "该喝口水了！"
+  },
+  "status_next": {
+    "en": "Next reminder in %d min", "de": "Nächste Erinnerung in %d Min.", "fr": "Prochain rappel dans %d min",
+    "es": "Próximo recordatorio en %d min", "it": "Prossimo promemoria tra %d min",
+    "pt": "Próximo lembrete em %d min", "nl": "Volgende herinnering over %d min",
+    "pl": "Następne przypomnienie za %d min", "tr": "Sonraki hatırlatma %d dk sonra",
+    "ru": "Следующее напоминание через %d мин", "ja": "次のリマインダーまで %d 分", "zh": "%d 分钟后再次提醒"
+  },
+  "today_count": {
+    "en": "Drinks today: %d", "de": "Heute getrunken: %d×", "fr": "Verres aujourd'hui : %d",
+    "es": "Vasos hoy: %d", "it": "Bicchieri oggi: %d", "pt": "Copos hoje: %d", "nl": "Glazen vandaag: %d",
+    "pl": "Dziś wypito: %d×", "tr": "Bugün içilen: %d", "ru": "Сегодня выпито: %d×",
+    "ja": "今日の水分補給：%d 回", "zh": "今天已喝水：%d 次"
+  },
+  "drank": {
+    "en": "I've had a drink 💧", "de": "Ich habe getrunken 💧", "fr": "J'ai bu 💧", "es": "Ya he bebido 💧",
+    "it": "Ho bevuto 💧", "pt": "Já bebi 💧", "nl": "Ik heb gedronken 💧", "pl": "Wypite 💧", "tr": "İçtim 💧",
+    "ru": "Выпито 💧", "ja": "飲みました 💧", "zh": "我喝过了 💧"
+  },
+  "pause_hour": {
+    "en": "Quiet for 1 hour (e.g. meeting)", "de": "1 Stunde Ruhe (z. B. Meeting)",
+    "fr": "1 heure de calme (ex. réunion)", "es": "1 hora de pausa (p. ej. reunión)",
+    "it": "1 ora di pausa (es. riunione)", "pt": "1 hora de pausa (ex. reunião)",
+    "nl": "1 uur rust (bijv. vergadering)", "pl": "1 godzina spokoju (np. spotkanie)",
+    "tr": "1 saat sessiz (ör. toplantı)", "ru": "1 час тишины (напр. встреча)",
+    "ja": "1時間お休み（会議など）", "zh": "安静 1 小时（如开会）"
+  },
+  "show_now": {
+    "en": "Show reminder now", "de": "Erinnerung jetzt zeigen", "fr": "Afficher le rappel maintenant",
+    "es": "Mostrar recordatorio ahora", "it": "Mostra promemoria ora", "pt": "Mostrar lembrete agora",
+    "nl": "Herinnering nu tonen", "pl": "Pokaż przypomnienie teraz", "tr": "Hatırlatmayı şimdi göster",
+    "ru": "Показать напоминание сейчас", "ja": "今すぐリマインダーを表示", "zh": "立即显示提醒"
+  },
+  "drop_color": {
+    "en": "Drop color:  subtle ↔ deep blue", "de": "Tropfenfarbe:  dezent ↔ kräftig blau",
+    "fr": "Couleur des gouttes :  discrète ↔ bleu intense", "es": "Color de las gotas:  sutil ↔ azul intenso",
+    "it": "Colore delle gocce:  tenue ↔ blu intenso", "pt": "Cor das gotas:  suave ↔ azul intenso",
+    "nl": "Druppelkleur:  subtiel ↔ diepblauw", "pl": "Kolor kropel:  delikatny ↔ niebieski",
+    "tr": "Damla rengi:  hafif ↔ koyu mavi", "ru": "Цвет капель:  бледный ↔ синий",
+    "ja": "しずくの色：控えめ ↔ 濃い青", "zh": "水滴颜色：淡 ↔ 深蓝"
+  },
+  "interval": {
+    "en": "Interval", "de": "Intervall", "fr": "Intervalle", "es": "Intervalo", "it": "Intervallo",
+    "pt": "Intervalo", "nl": "Interval", "pl": "Odstęp", "tr": "Aralık", "ru": "Интервал", "ja": "間隔", "zh": "间隔"
+  },
+  "minutes": {
+    "en": "%d minutes", "de": "%d Minuten", "fr": "%d minutes", "es": "%d minutos", "it": "%d minuti",
+    "pt": "%d minutos", "nl": "%d minuten", "pl": "%d minut", "tr": "%d dakika", "ru": "%d минут",
+    "ja": "%d 分", "zh": "%d 分钟"
+  },
+  "launch_login": {
+    "en": "Launch at login", "de": "Bei Anmeldung starten", "fr": "Lancer à l'ouverture de session",
+    "es": "Abrir al iniciar sesión", "it": "Avvia all'accesso", "pt": "Abrir ao iniciar sessão",
+    "nl": "Openen bij inloggen", "pl": "Uruchamiaj przy logowaniu", "tr": "Oturum açılışında başlat",
+    "ru": "Запускать при входе", "ja": "ログイン時に起動", "zh": "登录时启动"
+  },
+  "start_windows": {
+    "en": "Start with Windows", "de": "Mit Windows starten", "fr": "Lancer avec Windows",
+    "es": "Iniciar con Windows", "it": "Avvia con Windows", "pt": "Iniciar com o Windows",
+    "nl": "Starten met Windows", "pl": "Uruchamiaj z systemem Windows", "tr": "Windows ile başlat",
+    "ru": "Запускать вместе с Windows", "ja": "Windows と同時に起動", "zh": "随 Windows 启动"
+  },
+  "language": {
+    "en": "Language", "de": "Sprache", "fr": "Langue", "es": "Idioma", "it": "Lingua", "pt": "Idioma",
+    "nl": "Taal", "pl": "Język", "tr": "Dil", "ru": "Язык", "ja": "言語", "zh": "语言"
+  },
+  "quit": {
+    "en": "Quit", "de": "Beenden", "fr": "Quitter", "es": "Salir", "it": "Esci", "pt": "Sair",
+    "nl": "Stoppen", "pl": "Zakończ", "tr": "Çık", "ru": "Выйти", "ja": "終了", "zh": "退出"
+  },
+  "login_error": {
+    "en": "Couldn't change the autostart setting", "de": "Autostart konnte nicht geändert werden",
+    "fr": "Impossible de modifier le lancement automatique", "es": "No se pudo cambiar el inicio automático",
+    "it": "Impossibile modificare l'avvio automatico", "pt": "Não foi possível alterar o início automático",
+    "nl": "Automatisch starten kon niet worden gewijzigd", "pl": "Nie udało się zmienić autostartu",
+    "tr": "Otomatik başlatma değiştirilemedi", "ru": "Не удалось изменить автозапуск",
+    "ja": "自動起動を変更できませんでした", "zh": "无法更改自动启动设置"
+  },
+  "login_hint": {
+    "en": "Move the app to your Applications folder first.", "de": "Lege die App am besten in den Programme-Ordner.",
+    "fr": "Placez d'abord l'app dans le dossier Applications.", "es": "Mueve primero la app a la carpeta Aplicaciones.",
+    "it": "Sposta prima l'app nella cartella Applicazioni.", "pt": "Mova primeiro o app para a pasta Aplicativos.",
+    "nl": "Zet de app eerst in de map Apps.", "pl": "Najpierw przenieś aplikację do folderu Programy.",
+    "tr": "Önce uygulamayı Uygulamalar klasörüne taşıyın.", "ru": "Сначала переместите приложение в папку «Программы».",
+    "ja": "先にアプリを「アプリケーション」フォルダに移動してください。", "zh": "请先将应用移到“应用程序”文件夹。"
+  },
+  "shortcut": {
+    "en": "Ctrl+Alt+Shift+W", "de": "Strg+Alt+Umschalt+W", "fr": "Ctrl+Alt+Maj+W", "es": "Ctrl+Alt+Mayús+W",
+    "it": "Ctrl+Alt+Maiusc+W", "pt": "Ctrl+Alt+Shift+W", "nl": "Ctrl+Alt+Shift+W", "pl": "Ctrl+Alt+Shift+W",
+    "tr": "Ctrl+Alt+Shift+W", "ru": "Ctrl+Alt+Shift+W", "ja": "Ctrl+Alt+Shift+W", "zh": "Ctrl+Alt+Shift+W"
+  }
+}

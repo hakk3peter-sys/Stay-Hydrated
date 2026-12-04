@@ -1,14 +1,15 @@
-// Trinkerinnerung – dezente Wassertropfen auf dem Bildschirm, bis du getrunken hast.
-// Menüleisten-App für macOS (keine Dock-Icon). Bauen mit: ./build.sh
+// Stay Hydrated – subtle water drops run down your screen until you've had a drink.
+// Menu bar app for macOS (no Dock icon). Build with: ./build.sh
+// UI texts live in Strings.swift (generated from i18n/strings.json).
 
 import Cocoa
 import Carbon.HIToolbox
 import ServiceManagement
 
-// MARK: - Farbe (über Regler im Menü einstellbar)
+// MARK: - Drop color (adjustable with the slider in the menu)
 
 enum DropStyle {
-    /// 0 = fast durchsichtig/weißlich, 1 = kräftig blau
+    /// 0 = almost transparent/whitish, 1 = deep blue
     static var intensity: CGFloat {
         get {
             if let v = UserDefaults.standard.object(forKey: "intensity") as? Double { return CGFloat(v) }
@@ -27,7 +28,7 @@ enum DropStyle {
     }
 }
 
-// MARK: - Tropfen-Ebene (eine pro Bildschirm)
+// MARK: - Rain layer (one per screen)
 
 final class RainView: NSView {
     private var spawnTimer: Timer?
@@ -48,7 +49,7 @@ final class RainView: NSView {
     func start(preview: Bool = false) {
         startDate = Date()
         if preview {
-            // Vorschau: sofort ein paar Tropfen mitten auf dem Bildschirm
+            // Preview: show a few drops in the middle of the screen right away
             for _ in 0..<6 { spawnDrop(startY: CGFloat.random(in: bounds.height * 0.3...bounds.height)) }
             for _ in 0..<4 { spawnBead() }
             scheduleNext(after: 2)
@@ -57,7 +58,7 @@ final class RainView: NSView {
         }
     }
 
-    /// Farbe aller sichtbaren Tropfen sofort anpassen
+    /// Update the color of all visible drops immediately
     func applyStyle() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -76,7 +77,7 @@ final class RainView: NSView {
         layer?.sublayers?.forEach { $0.removeFromSuperlayer() }
     }
 
-    /// 0 → 1 über 15 Minuten: je länger du nicht trinkst, desto mehr (aber nie viele) Tropfen.
+    /// 0 → 1 over 15 minutes: the longer you don't drink, the more (but never many) drops.
     private var progress: Double {
         min(Date().timeIntervalSince(startDate) / 900.0, 1.0)
     }
@@ -86,10 +87,10 @@ final class RainView: NSView {
             guard let self = self else { return }
             self.spawnDrop()
             if Double.random(in: 0...1) < 0.45 { self.spawnBead() }
-            let base = 9.0 - 5.5 * self.progress          // ~9 s → ~3,5 s Abstand
+            let base = 9.0 - 5.5 * self.progress          // ~9 s → ~3.5 s between drops
             self.scheduleNext(after: base * Double.random(in: 0.6...1.4))
         }
-        RunLoop.main.add(timer, forMode: .common)         // läuft auch, während das Menü offen ist
+        RunLoop.main.add(timer, forMode: .common)         // keeps running while the menu is open
         spawnTimer = timer
     }
 
@@ -97,7 +98,7 @@ final class RainView: NSView {
         layer?.sublayers?.filter { $0.name == name }.count ?? 0
     }
 
-    // Ein Tropfen, der stockend von oben nach unten rinnt
+    // A drop that runs down from the top in a stop-and-go fashion
     private func spawnDrop(startY: CGFloat? = nil) {
         guard let root = layer else { return }
         let maxDrops = Int(5 + 13 * progress)
@@ -116,14 +117,14 @@ final class RainView: NSView {
         var times: [Double] = [0]
         var t = 0.0
         while y > endY {
-            // kurz hängen bleiben …
+            // get stuck for a moment …
             t += Double.random(in: 0.4...2.8)
             pts.append(CGPoint(x: x, y: y)); times.append(t)
-            // … dann ein Stück rutschen
+            // … then slide a bit further
             let dy = CGFloat.random(in: 30...200)
             y = max(endY, y - dy)
             x += CGFloat.random(in: -6...6)
-            let speed = Double.random(in: 35...100) * Double(r / 7)   // große Tropfen sind schneller
+            let speed = Double.random(in: 35...100) * Double(r / 7)   // bigger drops are faster
             t += Double(dy) / speed
             pts.append(CGPoint(x: x, y: y)); times.append(t)
         }
@@ -142,7 +143,7 @@ final class RainView: NSView {
         CATransaction.commit()
     }
 
-    // Kleine, stehende Perle, die ein- und wieder ausblendet
+    // Small, still bead that fades in and out
     private func spawnBead() {
         guard let root = layer, count("bead") < 25 else { return }
         let r = CGFloat.random(in: 1.5...3.2)
@@ -174,7 +175,7 @@ final class RainView: NSView {
 
         let path = round ? CGPath(ellipseIn: c.bounds, transform: nil) : dropPath(r: r)
 
-        // leichter Schatten = Lichtbrechung am unteren Rand
+        // soft shadow = light refraction at the lower edge
         c.shadowPath = path
         c.shadowColor = NSColor.black.cgColor
         c.shadowOpacity = 0.16
@@ -207,7 +208,7 @@ final class RainView: NSView {
         return c
     }
 
-    /// Tropfenform: runder Bauch unten, schmale Spitze oben (so rinnt Wasser an einer Scheibe)
+    /// Drop shape: round belly at the bottom, narrow tip on top (like water running down a window)
     private func dropPath(r: CGFloat) -> CGPath {
         let h = r * 2.7
         let k: CGFloat = 0.5523
@@ -226,7 +227,7 @@ final class RainView: NSView {
     }
 }
 
-// MARK: - Durchklickbares, transparentes Vollbild-Fenster
+// MARK: - Click-through, transparent full-screen window
 
 final class OverlayWindow: NSWindow {
     init(screen: NSScreen) {
@@ -236,7 +237,7 @@ final class OverlayWindow: NSWindow {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
-        ignoresMouseEvents = true                 // du kannst ganz normal weiterarbeiten
+        ignoresMouseEvents = true                 // you can keep working as usual
         level = .statusBar
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         isReleasedWhenClosed = false
@@ -262,11 +263,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var previewHideTimer: Timer?
     private var intensitySlider: NSSlider!
 
-    private let statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-    private let countLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private var statusLine = NSMenuItem()
+    private var countLine = NSMenuItem()
     private var pauseItem: NSMenuItem!
     private var loginItem: NSMenuItem!
-    private let intervalMenu = NSMenu()
+    private var intervalMenu = NSMenu()
 
     private var intervalMinutes: Int {
         get { let v = defaults.integer(forKey: "intervalMinutes"); return v > 0 ? v : 30 }
@@ -293,35 +294,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         registerHotKey()
     }
 
+    /// Builds the whole menu – called again when the language changes
     private func buildMenu() {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.delegate = self
 
+        statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        countLine = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+        intervalMenu = NSMenu()
         statusLine.isEnabled = false
         countLine.isEnabled = false
         menu.addItem(statusLine)
         menu.addItem(countLine)
         menu.addItem(.separator())
 
-        let drink = NSMenuItem(title: "Ich habe getrunken 💧", action: #selector(drank), keyEquivalent: "w")
+        let drink = NSMenuItem(title: L("drank"), action: #selector(drank), keyEquivalent: "w")
         drink.keyEquivalentModifierMask = [.control, .option, .command]
         drink.target = self
         menu.addItem(drink)
 
-        pauseItem = NSMenuItem(title: "1 Stunde Ruhe (z. B. Meeting)", action: #selector(pauseOneHour), keyEquivalent: "")
+        pauseItem = NSMenuItem(title: L("pause_hour"), action: #selector(pauseOneHour), keyEquivalent: "")
         pauseItem.target = self
         menu.addItem(pauseItem)
 
-        let test = NSMenuItem(title: "Erinnerung jetzt zeigen", action: #selector(showNow), keyEquivalent: "")
+        let test = NSMenuItem(title: L("show_now"), action: #selector(showNow), keyEquivalent: "")
         test.target = self
         menu.addItem(test)
 
         menu.addItem(.separator())
 
-        // Regler für die Farbintensität
+        // Slider for the drop color intensity
         let container = NSView(frame: NSRect(x: 0, y: 0, width: 250, height: 48))
-        let label = NSTextField(labelWithString: "Tropfenfarbe:  dezent ↔ kräftig blau")
+        let label = NSTextField(labelWithString: L("drop_color"))
         label.font = NSFont.menuFont(ofSize: 12)
         label.textColor = .secondaryLabelColor
         label.frame = NSRect(x: 20, y: 26, width: 220, height: 16)
@@ -335,9 +340,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         sliderItem.view = container
         menu.addItem(sliderItem)
 
-        let intervalItem = NSMenuItem(title: "Intervall", action: nil, keyEquivalent: "")
+        let intervalItem = NSMenuItem(title: L("interval"), action: nil, keyEquivalent: "")
         for m in [15, 20, 30, 45, 60, 90] {
-            let it = NSMenuItem(title: "\(m) Minuten", action: #selector(setInterval(_:)), keyEquivalent: "")
+            let it = NSMenuItem(title: L("minutes", m), action: #selector(setInterval(_:)), keyEquivalent: "")
             it.target = self
             it.representedObject = m
             intervalMenu.addItem(it)
@@ -345,19 +350,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         intervalItem.submenu = intervalMenu
         menu.addItem(intervalItem)
 
-        loginItem = NSMenuItem(title: "Bei Anmeldung starten", action: #selector(toggleLogin), keyEquivalent: "")
+        loginItem = NSMenuItem(title: L("launch_login"), action: #selector(toggleLogin), keyEquivalent: "")
         loginItem.target = self
         menu.addItem(loginItem)
 
+        let languageItem = NSMenuItem(title: L("language"), action: nil, keyEquivalent: "")
+        let languageMenu = NSMenu()
+        for lang in Lang.available {
+            let it = NSMenuItem(title: lang.name, action: #selector(setLanguage(_:)), keyEquivalent: "")
+            it.target = self
+            it.representedObject = lang.code
+            it.state = lang.code == Lang.current ? .on : .off
+            languageMenu.addItem(it)
+        }
+        languageItem.submenu = languageMenu
+        menu.addItem(languageItem)
+
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Beenden", action: #selector(quit), keyEquivalent: "q")
+        let quit = NSMenuItem(title: L("quit"), action: #selector(quit), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
 
         statusItem.menu = menu
     }
 
-    // MARK: Zeitsteuerung
+    // MARK: Timing
 
     private func tick() {
         if !reminding && Date() >= nextDue { startReminder() }
@@ -375,16 +392,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func updateTitle() {
         guard let button = statusItem.button else { return }
-        button.title = reminding ? "💧 Trinken" : "💧 \(minutesLeft)′"
+        button.title = reminding ? "💧 " + L("menubar_drink") : "💧 \(minutesLeft)′"
     }
 
-    // MARK: Erinnerung
+    // MARK: Reminder
 
     private func startReminder() {
         guard !reminding else { return }
         reminding = true
         if previewing {
-            // Vorschau läuft schon – einfach weiterlaufen lassen
+            // Preview is already running – just keep it going
             previewing = false
             previewHideTimer?.invalidate()
         } else {
@@ -424,7 +441,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    // MARK: Aktionen
+    // MARK: Actions
 
     @objc func drank() {
         incrementCount()
@@ -479,23 +496,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 if service.status == .enabled { try service.unregister() } else { try service.register() }
             } catch {
                 let alert = NSAlert()
-                alert.messageText = "Autostart konnte nicht geändert werden"
-                alert.informativeText = "Lege die App am besten in den Programme-Ordner.\n\n\(error.localizedDescription)"
+                alert.messageText = L("login_error")
+                alert.informativeText = L("login_hint") + "\n\n" + error.localizedDescription
                 NSApp.activate(ignoringOtherApps: true)
                 alert.runModal()
             }
         }
     }
 
+    @objc private func setLanguage(_ sender: NSMenuItem) {
+        guard let code = sender.representedObject as? String else { return }
+        Lang.current = code
+        buildMenu()
+        updateTitle()
+    }
+
     @objc private func quit() { NSApp.terminate(nil) }
 
-    // MARK: Menü aktualisieren
+    // MARK: Refresh menu
 
     func menuWillOpen(_ menu: NSMenu) {
-        statusLine.title = reminding ? "Zeit für einen Schluck Wasser!"
-                                     : "Nächste Erinnerung in \(minutesLeft) Min."
-        let n = todayCount
-        countLine.title = "Heute getrunken: \(n)×"
+        statusLine.title = reminding ? L("status_now") : L("status_next", minutesLeft)
+        countLine.title = L("today_count", todayCount)
         pauseItem.isEnabled = !reminding
         intensitySlider.doubleValue = Double(DropStyle.intensity)
         for it in intervalMenu.items {
@@ -509,7 +531,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    // MARK: Zähler
+    // MARK: Daily counter
 
     private var todayKey: String {
         let f = DateFormatter()
@@ -527,12 +549,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         defaults.set(c, forKey: "count")
     }
 
-    // MARK: System-Ereignisse
+    // MARK: System events
 
     @objc private func willSleep() { sleepStart = Date() }
 
     @objc private func didWake() {
-        // Nach längerer Pause (z. B. über Nacht) neu anfangen, statt sofort Tropfen zu zeigen
+        // After a long break (e.g. overnight) start over instead of showing drops right away
         if let s = sleepStart, Date().timeIntervalSince(s) > 15 * 60, !reminding {
             restartCountdown()
         }
@@ -546,7 +568,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         showOverlays()
     }
 
-    // MARK: Globales Tastenkürzel ⌃⌥⌘W = „getrunken“
+    // MARK: Global hotkey ⌃⌥⌘W = "I've had a drink"
 
     private func registerHotKey() {
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
